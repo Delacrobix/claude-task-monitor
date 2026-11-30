@@ -967,8 +967,7 @@ export const register: Register = on => {
       <Box flexDirection="column">
         {engine}
         <Box flexDirection="row" justifyContent="space-between" width={Math.max(20, screen - 4)}>
-          {/* Memory on the left, the usage limits on the right. */}
-          <Box flexShrink={0}>{memPart as never}</Box>
+          {/* The usage limits on the left, memory on the right. */}
           <Box flexDirection="row">
           {parts as never}
           <Box marginLeft={2}>
@@ -977,6 +976,7 @@ export const register: Register = on => {
             </Button>
           </Box>
           </Box>
+          <Box flexShrink={0} marginLeft={2}>{memPart as never}</Box>
         </Box>
       </Box>
     )
