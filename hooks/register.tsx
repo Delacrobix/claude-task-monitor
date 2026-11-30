@@ -941,14 +941,14 @@ export const register: Register = on => {
     // not in the panel, so that it shows whichever pane is in front. Swap only
     // when there is some (1 MB or more); free in amber under 20%, red under 10%.
     const mem = await read($, memory)
+    let memPart: unknown = null
     if (mem !== null) {
       const hasSwap = mem.swapped >= 1024 * 1024
       const total = mem.systemTotal
       const available = mem.systemAvailable
       const freeShare = total !== undefined && available !== undefined ? available / total : 1
       const freeColor = freeShare < 0.1 ? 'error' : freeShare < 0.2 ? 'warning' : undefined
-      if (parts.length > 0) parts.push(dot('d-mem'))
-      parts.push(
+      memPart = (
         <Text key="mem">
           <Text dimColor>mem </Text>
           <Text bold tabular>{fmtBytes(mem.bytes)}</Text>
@@ -957,7 +957,7 @@ export const register: Register = on => {
           {available !== undefined && total !== undefined && <Text dimColor>{isRoomy ? '  free ' : ' / '}</Text>}
           {available !== undefined && total !== undefined && <Text color={freeColor} dimColor={freeColor === undefined} bold={freeColor !== undefined} tabular>{fmtBytes(available)}</Text>}
           {isWide && available !== undefined && total !== undefined && <Text dimColor> of {fmtBytes(total)}</Text>}
-        </Text>,
+        </Text>
       )
     }
 
@@ -966,12 +966,16 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {engine}
-        <Box flexDirection="row" justifyContent="flex-end" width={Math.max(20, screen - 4)}>
+        <Box flexDirection="row" justifyContent="space-between" width={Math.max(20, screen - 4)}>
+          {/* Memory on the left, the usage limits on the right. */}
+          <Box flexShrink={0}>{memPart as never}</Box>
+          <Box flexDirection="row">
           {parts as never}
           <Box marginLeft={2}>
             <Button key="meter-size" label={isCompact ? 'Expand the usage meter' : 'Compact the usage meter'} plain dimColor onPress={() => void toggleCompact($)}>
               {isCompact ? '+' : '−'}
             </Button>
+          </Box>
           </Box>
         </Box>
       </Box>
