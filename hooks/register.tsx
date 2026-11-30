@@ -639,7 +639,6 @@ export const register: Register = on => {
     const list = await read($, tasks)
     const turn = await read($, main)
     const plan = await read($, todos)
-    const mem = await read($, memory)
     const frame = Math.floor(now / 1000)
     const spin = SPIN[frame % SPIN.length] ?? '◐'
     const width = Math.max(20, e.props.bodyColumns - 3)
@@ -843,37 +842,9 @@ export const register: Register = on => {
       </Box>
     )
 
-    // The session's memory, small and dim, pinned to the panel's bottom
-    // edge; the swapped part only when there is some (at least 1 MB). Under
-    // it, the machine's memory still available, amber under 20% and red under
-    // 10%.
-    const hasSwap = mem !== null && mem.swapped >= 1024 * 1024
-    const total = mem?.systemTotal
-    const available = mem?.systemAvailable
-    const hasSystem = total !== undefined && available !== undefined
-    const freeShare = hasSystem ? available / total : 1
-    const freeColor = freeShare < 0.1 ? 'error' : freeShare < 0.2 ? 'warning' : undefined
-    const memLines = mem !== null && (
-      <Box flexDirection="column" flexShrink={0} paddingLeft={1} alignItems="flex-end">
-        <Box flexDirection="row">
-          <Text dimColor>mem </Text>
-          <Text dimColor bold tabular>{fmtBytes(mem.bytes)}</Text>
-          {hasSwap && <Text dimColor>  swap </Text>}
-          {hasSwap && <Text color="warning" tabular>{fmtBytes(mem.swapped)}</Text>}
-        </Box>
-        {hasSystem && (
-          <Box flexDirection="row">
-            <Text dimColor>free </Text>
-            <Text color={freeColor} dimColor={freeColor === undefined} bold tabular>{fmtBytes(available)}</Text>
-            <Text dimColor> of {fmtBytes(total)}</Text>
-          </Box>
-        )}
-      </Box>
-    )
-
     // The divider: a bold accent rule down the panel's left edge, as tall as
     // the panel or its content, whichever is taller.
-    const height = Math.max(e.props.scroll.bodyRows, rows + (nothing ? 3 : 2) + (mem === null ? 0 : hasSystem ? 3 : 2))
+    const height = Math.max(e.props.scroll.bodyRows, rows + (nothing ? 3 : 2))
     return (
       <Box flexDirection="row">
         <Box flexDirection="column" flexShrink={0}>
@@ -883,7 +854,6 @@ export const register: Register = on => {
         </Box>
         <Box flexDirection="column" flexGrow={1} flexShrink={1} height={height}>
           {body}
-          {memLines}
         </Box>
       </Box>
     )
@@ -894,7 +864,7 @@ export const register: Register = on => {
     if (await read($, meterHidden)) return next(e)
     const m = await read($, meter)
     const sum = await read($, totals)
-    if (m === null && sum.input + sum.output === 0) return next(e)
+    if (m === null && sum.input + sum.output === 0 && (await read($, memory)) === null) return next(e)
 
     const { Box, Text, Button } = $.ui.resolve(e)
     const isCompact = await read($, meterCompact)
@@ -963,6 +933,30 @@ export const register: Register = on => {
               {fmtTokens(m.contextTokens ?? 0)}/{fmtTokens(m.contextWindow)}
             </Text>
           )}
+        </Text>,
+      )
+    }
+
+    // The session's memory, and the machine's memory still available: here and
+    // not in the panel, so that it shows whichever pane is in front. Swap only
+    // when there is some (1 MB or more); free in amber under 20%, red under 10%.
+    const mem = await read($, memory)
+    if (mem !== null) {
+      const hasSwap = mem.swapped >= 1024 * 1024
+      const total = mem.systemTotal
+      const available = mem.systemAvailable
+      const freeShare = total !== undefined && available !== undefined ? available / total : 1
+      const freeColor = freeShare < 0.1 ? 'error' : freeShare < 0.2 ? 'warning' : undefined
+      if (parts.length > 0) parts.push(dot('d-mem'))
+      parts.push(
+        <Text key="mem">
+          <Text dimColor>mem </Text>
+          <Text bold tabular>{fmtBytes(mem.bytes)}</Text>
+          {hasSwap && <Text dimColor> swap </Text>}
+          {hasSwap && <Text color="warning" tabular>{fmtBytes(mem.swapped)}</Text>}
+          {available !== undefined && total !== undefined && <Text dimColor>{isRoomy ? '  free ' : ' / '}</Text>}
+          {available !== undefined && total !== undefined && <Text color={freeColor} dimColor={freeColor === undefined} bold={freeColor !== undefined} tabular>{fmtBytes(available)}</Text>}
+          {isWide && available !== undefined && total !== undefined && <Text dimColor> of {fmtBytes(total)}</Text>}
         </Text>,
       )
     }

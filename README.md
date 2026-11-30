@@ -26,17 +26,17 @@ Each section title is a button: click it (or focus the panel, Tab to the title a
 ◑ Run tests                       2m03s
   bash ⎿ npm test
 
-                       mem 366 MB  swap 72 MB
-                 free 2.3 GB of 16.0 GB
 ```
 
-At the bottom of the panel, in small dim type, is the memory the Claude Code process is using, read every 5 seconds. When part of it is swapped out, the swapped amount follows in amber. The line under it is the machine's memory still available (amber under 20%, red under 10%).
+
 
 **Usage meter** (bottom right, under the prompt)
 
 ```
-tokens 1.2M↓ 34k↑  ·  5h ▰▰▱▱▱ 42% ↻ 2h 14m  ·  week ▰▱▱▱▱ 18% ↻ 3d 4h  ·  context ▰▰▰▰▱▱▱▱▱▱ 38% 76k/200k
+tokens 1.2M↓ 34k↑  ·  5h ▰▰▱▱▱ 42% ↻ 2h 14m  ·  week ▰▱▱▱▱ 18% ↻ 3d 4h  ·  context ▰▰▰▰▱▱▱▱▱▱ 38% 76k/200k  ·  mem 366 MB swap 72 MB  free 2.3 GB of 16.0 GB
 ```
+
+The last part is the memory the Claude Code process is using, read every 5 seconds, with the swapped part in amber when there is some, and the machine's memory still available (amber under 20%, red under 10%). It sits under the prompt so it shows whichever pane is in front.
 
 Session tokens in and out, the 5-hour and weekly usage limits (on a subscription) with the time left until each resets (↻), and how full the context window is. Bars turn amber from 60% and red from 85%. On narrow terminals the meter drops detail to fit.
 

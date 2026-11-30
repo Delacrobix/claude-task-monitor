@@ -149,7 +149,7 @@ test('the plan shows its progress', async ($, on) => {
   await ui.unmount()
 })
 
-test('the panel shows the session memory at its bottom, and swap only when used', async ($, on) => {
+test('the meter under the prompt shows the session memory, and swap only when used', async ($, on) => {
   const clock = mock.clock(on)
   mock.store(on)
   on('ui.status', () => ({ value: undefined }))
@@ -166,7 +166,11 @@ test('the panel shows the session memory at its bottom, and swap only when used'
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   await clock.advance(5000)
 
-  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  // Not in the panel any more: under the prompt, whichever pane is in front.
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await pane.find({ type: 'Text', text: /^366 MB$/ })).toBeUndefined()
+  await pane.unmount()
+  const ui = await $.ui.mount({ ...HINT, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /^366 MB$/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /^72 MB$/ })).toBeDefined()
   // The machine's memory still available.
@@ -176,7 +180,7 @@ test('the panel shows the session memory at its bottom, and swap only when used'
 
   stdout = '91112 1288490188 0\n'
   await clock.advance(5000)
-  const later = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  const later = await $.ui.mount({ ...HINT, surface: 'terminal' })
   expect(await later.find({ type: 'Text', text: /^1\.2 GB$/ })).toBeDefined()
   expect(await later.find({ type: 'Text', text: /swap/ })).toBeUndefined()
   await later.unmount()
